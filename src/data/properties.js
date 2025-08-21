@@ -1,0 +1,51 @@
+// /data/properties.js
+export const properties = [
+  {
+    id: 1,
+    title: "Luxury 3BHK Apartment in Bhubaneswar",
+    location: "Bhubaneswar, Odisha",
+    price: "₹75 Lac",
+    type: "Apartment",
+    bedrooms: 3,
+    bathrooms: 2,
+    size: "1,850 sq.ft",
+    featured: true,
+    image: "/images/property1.jpg",
+    description:
+      "A luxury 3BHK apartment located in the heart of Bhubaneswar with modern amenities, park view, and 24x7 security.",
+    amenities: ["Swimming Pool", "Gym", "Clubhouse", "Parking", "Power Backup"],
+    listedBy: "DreamHome Realtors",
+  },
+  {
+    id: 2,
+    title: "Commercial Plot for Sale",
+    location: "Cuttack, Odisha",
+    price: "₹95 Lac",
+    type: "Plot",
+    bedrooms: 0,
+    bathrooms: 0,
+    size: "3,000 sq.ft",
+    featured: false,
+    image: "/images/property2.jpg",
+    description:
+      "A premium commercial plot located in the bustling commercial hub of Cuttack. Ideal for showrooms or offices.",
+    amenities: ["Prime Location", "Wide Road", "Clear Title"],
+    listedBy: "Metro Realtors",
+  },
+  {
+    id: 3,
+    title: "Modern 2BHK Flat",
+    location: "Puri, Odisha",
+    price: "₹45 Lac",
+    type: "Apartment",
+    bedrooms: 2,
+    bathrooms: 1,
+    size: "1,200 sq.ft",
+    featured: true,
+    image: "/images/property3.jpg",
+    description:
+      "A sea-facing modern 2BHK flat in Puri with top-class amenities and peaceful surroundings.",
+    amenities: ["Sea View", "Lift", "Security"],
+    listedBy: "Coastal Properties",
+  },
+];
