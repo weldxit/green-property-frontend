@@ -1,10 +1,19 @@
 "use client";
 import React, { useState } from "react";
-import { motion } from "framer-motion";
-import { Search, MapPin, Home, BedDouble, IndianRupee } from "lucide-react";
+import { motion, AnimatePresence } from "framer-motion";
+import {
+  Search,
+  MapPin,
+  Home,
+  BedDouble,
+  IndianRupee,
+  SlidersHorizontal,
+} from "lucide-react";
 
-const SmartFilters = () => {
+const ModernSearchFilters = () => {
   const [budget, setBudget] = useState([10000, 1000000]);
+  const [showFilters, setShowFilters] = useState(false);
+
   const minBudget = 5000;
   const maxBudget = 50000000;
 
@@ -19,156 +28,133 @@ const SmartFilters = () => {
   };
 
   return (
-    <section className="w-full bg-gradient-to-r from-gray-50 to-white py-12 px-6 md:px-16">
-      <motion.div
-        initial={{ opacity: 0, y: 40 }}
-        whileInView={{ opacity: 1, y: 0 }}
-        viewport={{ once: true }}
-        transition={{ duration: 0.6 }}
-        className="max-w-6xl mx-auto bg-white/70 backdrop-blur-xl shadow-lg rounded-2xl p-6 md:p-10"
-      >
-        <h2 className="text-2xl md:text-3xl font-bold text-gray-900 text-center mb-8 flex items-center justify-center gap-2">
-          <Search className="w-6 h-6" />
-          Refine Your Search
-        </h2>
+    <section className="w-full sticky top-0 z-40 bg-white/80 backdrop-blur-md border-b shadow-sm">
+      <div className="max-w-6xl mx-auto px-4 md:px-8 py-4 flex flex-wrap items-center gap-3 justify-between">
+        {/* Quick Filters */}
+        <div className="flex flex-wrap gap-2">
+          <button
+            onClick={() => setShowFilters((p) => !p)}
+            className="flex items-center gap-2 px-4 py-2 rounded-full border bg-gray-50 hover:bg-gray-100 text-gray-700 text-sm shadow-sm"
+          >
+            <SlidersHorizontal className="w-4 h-4" />
+            Filters
+          </button>
 
-        {/* Filters */}
-        <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
-          {/* Location */}
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2 flex items-center gap-1">
-              <MapPin className="w-4 h-4" />
-              Location
-            </label>
-            <select className="w-full p-3 rounded-xl border border-gray-300 bg-white shadow-sm focus:ring-2 focus:ring-blue-500 focus:outline-none">
-              <option>Choose Location</option>
-              <option>Mumbai</option>
-              <option>Delhi</option>
-              <option>Bangalore</option>
-              <option>Hyderabad</option>
-            </select>
-          </div>
+          <button className="px-4 py-2 rounded-full border bg-gray-50 hover:bg-gray-100 text-gray-700 text-sm shadow-sm">
+            <MapPin className="inline w-4 h-4 mr-1" />
+            Location
+          </button>
 
-          {/* Property Type */}
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2 flex items-center gap-1">
-              <Home className="w-4 h-4" />
-              Property Type
-            </label>
-            <select className="w-full p-3 rounded-xl border border-gray-300 bg-white shadow-sm focus:ring-2 focus:ring-blue-500 focus:outline-none">
-              <option>Any</option>
-              <option>Apartment</option>
-              <option>Villa</option>
-              <option>Plot</option>
-              <option>Commercial</option>
-            </select>
-          </div>
+          <button className="px-4 py-2 rounded-full border bg-gray-50 hover:bg-gray-100 text-gray-700 text-sm shadow-sm">
+            <Home className="inline w-4 h-4 mr-1" />
+            Property Type
+          </button>
 
-          {/* Bedrooms */}
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2 flex items-center gap-1">
-              <BedDouble className="w-4 h-4" />
-              Bedrooms
-            </label>
-            <select className="w-full p-3 rounded-xl border border-gray-300 bg-white shadow-sm focus:ring-2 focus:ring-blue-500 focus:outline-none">
-              <option>Any</option>
-              <option>1 BHK</option>
-              <option>2 BHK</option>
-              <option>3 BHK</option>
-              <option>4+ BHK</option>
-            </select>
-          </div>
+          <button className="px-4 py-2 rounded-full border bg-gray-50 hover:bg-gray-100 text-gray-700 text-sm shadow-sm">
+            <BedDouble className="inline w-4 h-4 mr-1" />
+            Bedrooms
+          </button>
 
-          {/* Budget */}
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2 flex items-center gap-1">
-              <IndianRupee className="w-4 h-4" />
-              Budget
-            </label>
-            <div className="space-y-4">
-              <div className="flex gap-4">
-                <div className="flex-1">
-                  <label className="text-xs text-gray-500">Min</label>
-                  <div className="relative">
-                    <span className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400">
-                      ₹
-                    </span>
-                    <input
-                      type="number"
-                      min={minBudget}
-                      max={maxBudget}
-                      value={budget[0]}
-                      onChange={handleMinBudgetChange}
-                      className="w-full p-2 pl-8 rounded-lg border border-gray-300 focus:ring-2 focus:ring-blue-500 focus:outline-none"
-                    />
-                  </div>
-                </div>
-                <div className="flex-1">
-                  <label className="text-xs text-gray-500">Max</label>
-                  <div className="relative">
-                    <span className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400">
-                      ₹
-                    </span>
-                    <input
-                      type="number"
-                      min={minBudget}
-                      max={maxBudget}
-                      value={budget[1]}
-                      onChange={handleMaxBudgetChange}
-                      className="w-full p-2 pl-8 rounded-lg border border-gray-300 focus:ring-2 focus:ring-blue-500 focus:outline-none"
-                    />
-                  </div>
-                </div>
-              </div>
-              <div className="relative pt-4">
-                <div className="flex items-center">
-                  <input
-                    type="range"
-                    min={minBudget}
-                    max={maxBudget}
-                    value={budget[0]}
-                    onChange={handleMinBudgetChange}
-                    className="absolute w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer"
-                    style={{
-                      zIndex: 3,
-                      background: `linear-gradient(to right, #2563eb ${(budget[0] / maxBudget) * 100}%, #e5e7eb ${(budget[0] / maxBudget) * 100}%)`
-                    }}
-                  />
-                  <input
-                    type="range"
-                    min={minBudget}
-                    max={maxBudget}
-                    value={budget[1]}
-                    onChange={handleMaxBudgetChange}
-                    className="absolute w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer"
-                    style={{
-                      zIndex: 4,
-                      background: `linear-gradient(to right, #e5e7eb ${(budget[1] / maxBudget) * 100}%, #2563eb ${(budget[1] / maxBudget) * 100}%)`
-                    }}
-                  />
-                </div>
-                <div className="flex justify-between text-xs text-gray-500 mt-2">
-                  <span>₹{minBudget.toLocaleString()}</span>
-                  <span>₹{maxBudget.toLocaleString()}</span>
-                </div>
-              </div>
-              <p className="text-sm text-center text-gray-700 font-medium">
-                ₹{budget[0].toLocaleString()} - ₹{budget[1].toLocaleString()}
-              </p>
-            </div>
-          </div>
+          <button className="px-4 py-2 rounded-full border bg-gray-50 hover:bg-gray-100 text-gray-700 text-sm shadow-sm">
+            <IndianRupee className="inline w-4 h-4 mr-1" />
+            Budget
+          </button>
         </div>
 
         {/* Search Button */}
-        <div className="flex justify-center mt-8">
-          <button className="flex items-center gap-2 bg-blue-600 hover:bg-blue-700 text-white px-6 py-3 rounded-full shadow-lg transition-all hover:scale-105 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2">
-            <Search className="w-5 h-5" />
-            Search Properties
-          </button>
-        </div>
-      </motion.div>
+        <button className="flex items-center gap-2 bg-blue-600 hover:bg-blue-700 text-white px-5 py-2 rounded-full shadow-md transition-all hover:scale-105 focus:outline-none">
+          <Search className="w-4 h-4" />
+          Search
+        </button>
+      </div>
+
+      {/* Expandable Filters */}
+      <AnimatePresence>
+        {showFilters && (
+          <motion.div
+            initial={{ opacity: 0, height: 0 }}
+            animate={{ opacity: 1, height: "auto" }}
+            exit={{ opacity: 0, height: 0 }}
+            transition={{ duration: 0.3 }}
+            className="max-w-6xl mx-auto px-4 md:px-8 py-6 grid grid-cols-1 md:grid-cols-4 gap-6 border-t"
+          >
+            {/* Location */}
+            <div>
+              <label className="block text-sm font-medium text-gray-600 mb-2">
+                Location
+              </label>
+              <select className="w-full p-3 rounded-xl border bg-white shadow-sm">
+                <option>Choose Location</option>
+                <option>Mumbai</option>
+                <option>Delhi</option>
+                <option>Bangalore</option>
+                <option>Hyderabad</option>
+              </select>
+            </div>
+
+            {/* Property Type */}
+            <div>
+              <label className="block text-sm font-medium text-gray-600 mb-2">
+                Property Type
+              </label>
+              <select className="w-full p-3 rounded-xl border bg-white shadow-sm">
+                <option>Any</option>
+                <option>Apartment</option>
+                <option>Villa</option>
+                <option>Plot</option>
+                <option>Commercial</option>
+              </select>
+            </div>
+
+            {/* Bedrooms */}
+            <div>
+              <label className="block text-sm font-medium text-gray-600 mb-2">
+                Bedrooms
+              </label>
+              <select className="w-full p-3 rounded-xl border bg-white shadow-sm">
+                <option>Any</option>
+                <option>1 BHK</option>
+                <option>2 BHK</option>
+                <option>3 BHK</option>
+                <option>4+ BHK</option>
+              </select>
+            </div>
+
+            {/* Budget */}
+            <div>
+              <label className="block text-sm font-medium text-gray-600 mb-2">
+                Budget Range
+              </label>
+              <div className="flex gap-3">
+                <input
+                  type="number"
+                  min={minBudget}
+                  max={maxBudget}
+                  value={budget[0]}
+                  onChange={handleMinBudgetChange}
+                  placeholder="Min"
+                  className="w-full p-2 rounded-lg border"
+                />
+                <input
+                  type="number"
+                  min={minBudget}
+                  max={maxBudget}
+                  value={budget[1]}
+                  onChange={handleMaxBudgetChange}
+                  placeholder="Max"
+                  className="w-full p-2 rounded-lg border"
+                />
+              </div>
+              <p className="text-xs mt-2 text-gray-500">
+                ₹{budget[0].toLocaleString()} – ₹
+                {budget[1].toLocaleString()}
+              </p>
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </section>
   );
 };
 
-export default SmartFilters;
+export default ModernSearchFilters;
