@@ -54,3 +54,5 @@ export const uploadImages = async (images) => {
     throw new Error('Failed to upload images');
   }
 };
+
+export { storage };

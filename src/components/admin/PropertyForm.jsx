@@ -1,9 +1,10 @@
-// components/PropertyForm.js
+'use client';
 import { useState, useEffect } from 'react';
-// import { createProperty, updateProperty } from '../utils/api';
-// import { uploadImages } from '../utils/firebase';
 import { createProperty, updateProperty } from '@/utils/api';
-import { uploadImages } from '@/utils/firebase';
+import ImageUploader from './ImageUploader';
+import Compressor from 'compressorjs';
+import { ref, uploadBytesResumable, getDownloadURL } from 'firebase/storage';
+import {storage} from '@/utils/firebase';
 
 export default function PropertyForm({ property, onClose, onSuccess }) {
   const [formData, setFormData] = useState({
@@ -47,7 +48,6 @@ export default function PropertyForm({ property, onClose, onSuccess }) {
       [name]: type === 'checkbox' ? checked : value
     }));
     
-    // Clear error when field is edited
     if (errors[name]) {
       setErrors(prev => {
         const newErrors = { ...prev };
@@ -57,9 +57,53 @@ export default function PropertyForm({ property, onClose, onSuccess }) {
     }
   };
 
-  const handleImageChange = (e) => {
-    const files = Array.from(e.target.files);
-    setImages(files);
+  const handleImageUpload = async (files) => {
+    if (files.length === 0) return;
+    setUploading(true);
+
+    const compressedImagePromises = files.map((file) => {
+      console.log('this is file', file);
+      return new Promise((resolve, reject) => {
+        new Compressor(file, {
+          quality: 0.9,
+          maxWidth: 1024,
+          maxHeight: 1024,
+          success(compressedFile) {
+            const storageRef = ref(storage, `properties/${compressedFile.name}`);
+            const uploadTask = uploadBytesResumable(storageRef, compressedFile);
+
+            uploadTask.on(
+              'state_changed',
+              (snapshot) => {
+                // You can add a progress bar here if needed
+                console.log((snapshot.bytesTransferred / snapshot.totalBytes) * 100 + '% uploaded');
+              },
+              (error) => {
+                console.error('Image upload error:', error);
+                reject(error);
+              },
+              async () => {
+                const downloadURL = await getDownloadURL(uploadTask.snapshot.ref);
+                resolve(downloadURL);
+              }
+            );
+          },
+          error(err) {
+            console.error('Image compression error:', err);
+            reject(err);
+          },
+        });
+      });
+    });
+
+    try {
+      const urls = await Promise.all(compressedImagePromises);
+      setImages(prevImages => [...prevImages, ...urls]);
+    } catch (error) {
+      console.error('Error uploading compressed images:', error);
+    } finally {
+      setUploading(false);
+    }
   };
 
   const removeExistingImage = (index) => {
@@ -91,17 +135,7 @@ export default function PropertyForm({ property, onClose, onSuccess }) {
     setLoading(true);
     
     try {
-      let imageUrls = [];
-      
-      // Upload new images if any
-      if (images.length > 0) {
-        setUploading(true);
-        imageUrls = await uploadImages(images);
-        setUploading(false);
-      }
-      
-      // Combine existing and new images
-      const allImageUrls = [...existingImages, ...imageUrls];
+      const allImageUrls = [...existingImages, ...images];
       
       const payload = {
         ...formData,
@@ -425,35 +459,23 @@ export default function PropertyForm({ property, onClose, onSuccess }) {
             <div className="space-y-4">
               <h3 className="text-lg font-medium text-gray-900 border-b pb-2">Property Images</h3>
               
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">Upload New Images</label>
-                <div className="mt-1 flex justify-center px-6 pt-5 pb-6 border-2 border-gray-300 border-dashed rounded-md">
-                  <div className="space-y-1 text-center">
-                    <div className="flex text-sm text-gray-600 justify-center">
-                      <label className="relative cursor-pointer bg-white rounded-md font-medium text-indigo-600 hover:text-indigo-500">
-                        <span>Upload images</span>
-                        <input
-                          type="file"
-                          multiple
-                          accept="image/*"
-                          onChange={handleImageChange}
-                          className="sr-only"
-                        />
-                      </label>
-                    </div>
-                    <p className="text-xs text-gray-500">PNG, JPG, GIF up to 10MB</p>
+              <ImageUploader 
+                onImageUpload={handleImageUpload} 
+                uploading={uploading} 
+              />
+              
+              {images.length > 0 && (
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-2">New Images Preview</label>
+                  <div className="grid grid-cols-3 gap-2">
+                    {images.map((url, index) => (
+                      <div key={index} className="relative group">
+                        <img src={url} alt={`Preview ${index}`} className="h-20 w-full object-cover rounded" />
+                      </div>
+                    ))}
                   </div>
                 </div>
-                {images.length > 0 && (
-                  <p className="mt-2 text-sm text-gray-500">{images.length} file(s) selected</p>
-                )}
-                {uploading && (
-                  <div className="mt-2 flex items-center text-sm text-indigo-600">
-                    <i className="fas fa-spinner fa-spin mr-2"></i>
-                    <span>Uploading images...</span>
-                  </div>
-                )}
-              </div>
+              )}
               
               {existingImages.length > 0 && (
                 <div>
@@ -461,7 +483,7 @@ export default function PropertyForm({ property, onClose, onSuccess }) {
                   <div className="grid grid-cols-3 gap-2">
                     {existingImages.map((url, index) => (
                       <div key={index} className="relative group">
-                        <img src={url} alt={`Preview ${index}`} className="h-20 w-full object-cover rounded" />
+                        <img src={url} alt={`Existing ${index}`} className="h-20 w-full object-cover rounded" />
                         <button 
                           type="button" 
                           className="absolute top-1 right-1 bg-red-500 text-white rounded-full p-1 opacity-0 group-hover:opacity-100 transition-opacity"
